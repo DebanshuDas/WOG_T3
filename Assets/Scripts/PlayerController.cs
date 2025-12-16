@@ -7,6 +7,7 @@ public class PlayerController : MonoBehaviour
 
     private InputAction moveAction;
     private InputAction sprintAction;
+    private InputAction attackAction;
     private Animator anim;
     public float velFactor=0.05f;
     public Vector2 currDir;
@@ -24,6 +25,8 @@ public class PlayerController : MonoBehaviour
     private void OnEnable(){
         moveAction=InputSystem.actions.FindAction("Move");
         sprintAction=InputSystem.actions.FindAction("Sprint");
+        attackAction=InputSystem.actions.FindAction("Attack");
+        attackAction.started+=OnAttackStart;
         sprintAction.started+=OnSprintStart;
         sprintAction.performed+=OnSprintEnd;
         anim=gameObject.GetComponent<Animator>();
@@ -32,6 +35,17 @@ public class PlayerController : MonoBehaviour
     private void OnSprintStart(InputAction.CallbackContext context)
     {
         velFactor*=2;
+    }
+
+    private void OnAttackStart(InputAction.CallbackContext context)
+    {
+        anim.SetBool("isAttack",true);
+        Invoke("EndAttack",0.667f);
+    }
+
+    private void EndAttack()
+    {
+        anim.SetBool("isAttack",false);
     }
 
     private void OnSprintEnd(InputAction.CallbackContext context)
